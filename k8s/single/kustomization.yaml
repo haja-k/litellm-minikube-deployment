@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  # Shared Postgres (single profile local copies)
+  - postgres-schema-configmap.yaml
+  - postgres-deployment.yaml
+  - postgres-service.yaml
+
+  # Single LiteLLM gateway
+  - litellm-single-configmap.yaml
+  - litellm-single-deployment.yaml
+  - litellm-single-service.yaml

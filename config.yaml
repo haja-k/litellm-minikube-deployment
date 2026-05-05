@@ -33,6 +33,10 @@ litellm_settings:
   num_retries: 3
   telemetry: false
 
+environment_variables:
+  UI_USERNAME: "admin"
+  UI_PASSWORD: "notsecure"
+
 general_settings:
   store_model_in_db: true
   # master_key not required for local open-source model hosting

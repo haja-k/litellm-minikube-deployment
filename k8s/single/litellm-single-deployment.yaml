@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: litellm-single-gateway
+  labels:
+    app: litellm-single-gateway
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: litellm-single-gateway
+  template:
+    metadata:
+      labels:
+        app: litellm-single-gateway
+    spec:
+      containers:
+      - name: litellm
+        image: docker.litellm.ai/berriai/litellm:main-stable
+        imagePullPolicy: Always
+        args:
+          - "--config"
+          - "/config/litellm-config.yaml"
+          - "--port"
+          - "4000"
+          - "--host"
+          - "0.0.0.0"
+        ports:
+        - containerPort: 4000
+          name: http
+        volumeMounts:
+        - name: config
+          mountPath: /config
+        env:
+        - name: DATABASE_URL
+          value: "postgresql://litellm:litellm@postgres:5432/litellm"
+        livenessProbe:
+          tcpSocket:
+            port: 4000
+          initialDelaySeconds: 300
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        readinessProbe:
+          tcpSocket:
+            port: 4000
+          initialDelaySeconds: 180
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+      volumes:
+      - name: config
+        configMap:
+          name: litellm-single-config

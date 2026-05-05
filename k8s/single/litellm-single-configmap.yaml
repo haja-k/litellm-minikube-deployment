@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: litellm-single-config
+data:
+  litellm-config.yaml: |
+    # LiteLLM single gateway profile for enterprise feature research.
+    model_list:
+      - model_name: "llama2"
+        litellm_params:
+          model: "ollama/llama2"
+          api_base: "http://host.minikube.internal:11434"
+
+      - model_name: "mistral"
+        litellm_params:
+          model: "ollama/mistral"
+          api_base: "http://host.minikube.internal:11434"
+
+    litellm_settings:
+      drop_params: true
+      num_retries: 3
+      telemetry: false
+
+    environment_variables:
+      UI_USERNAME: "admin"
+      UI_PASSWORD: "notsecure"
+
+    general_settings:
+      store_model_in_db: true
+      master_key: "sk-single-gateway-key"
+      database_url: "postgresql://litellm:litellm@postgres:5432/litellm"
+      disable_auth_on_health_route: true
